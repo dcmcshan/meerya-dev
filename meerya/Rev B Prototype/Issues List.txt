@@ -1,0 +1,4 @@
+Rework 1.8v on DBVDD to 3.3v (Cut trace at bottom of FB14, connect to R15 3.3V pin)
+SD card orientation must point UP!!
+Remove TP4 (too close to TP5 for my comfort, don't need these placed anyway)
+Remove 3.3V regulator U2, since the Pi provides up to 500mA of 3.3V to the rest of the system. Do not feed a new 3.3V into the Pi!
