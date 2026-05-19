@@ -1,0 +1,18 @@
+diff --git a/kernel/meerya-src/sound/soc/codecs/wm8962.c b/kernel/meerya-src/sound/soc/codecs/wm8962.c
+index 0000000..0000000 100644
+--- a/kernel/meerya-src/sound/soc/codecs/wm8962.c
++++ b/kernel/meerya-src/sound/soc/codecs/wm8962.c
+@@ -3341,6 +3341,13 @@ static int wm8962_hw_params(struct snd_pcm_substream *substream,
+ 
+ 	snd_soc_component_update_bits(component, WM8962_AUDIO_INTERFACE_0,
+ 			    WM8962_WL_MASK, aif0);
++	/*
++	 * Meerya Rev B matches the i.MX93 QSB WM8962 audio-interface state for
++	 * audible headphone playback only when AIF0 is programmed as 0x0142.
++	 * Force the full register after the generic width update so later
++	 * hw_params calls do not quietly preserve the Pi-only 0x0002 state.
++	 */
++	snd_soc_component_write(component, WM8962_AUDIO_INTERFACE_0, 0x0142);
+ 	snd_soc_component_update_bits(component, WM8962_ADDITIONAL_CONTROL_3,
+ 			    WM8962_SAMPLE_RATE_INT_MODE |
+ 			    WM8962_SAMPLE_RATE_MASK, adctl3);
