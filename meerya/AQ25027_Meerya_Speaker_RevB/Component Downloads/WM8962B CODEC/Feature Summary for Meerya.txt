@@ -1,0 +1,6 @@
+
+
+Notes on relevant features:
+Boost amplifier is available for additional gain on the mic inputs (p. 37 Introduction)
+
+Has a speaker output for a 4 ohm speaker, can be configured in mono output at 2W. This should probably have enough punch in our application. We technically had 20W available on the MAX9744, but this was excessively loud and caused problems. 

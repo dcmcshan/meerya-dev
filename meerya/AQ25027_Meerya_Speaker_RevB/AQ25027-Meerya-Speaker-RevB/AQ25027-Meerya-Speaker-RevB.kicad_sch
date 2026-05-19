@@ -1,0 +1,266 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "d50b2330-10fc-4193-81e1-c6c5966c6bb9")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 216.916 50.292)
+		(size 26.162 51.308)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "3258693f-cbc7-4114-a579-fb69f828cc37")
+		(property "Sheetname" "AudioAmp"
+			(at 216.916 49.5804 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "AudioAmp.kicad_sch"
+			(at 216.916 102.1846 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AQ25027-Meerya-Speaker-RevB"
+				(path "/d50b2330-10fc-4193-81e1-c6c5966c6bb9"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 81.534 49.53)
+		(size 25.908 52.07)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "3607abe6-5305-4500-8c7d-d311c613d863")
+		(property "Sheetname" "PiZero"
+			(at 81.534 48.8184 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "PiZero.kicad_sch"
+			(at 81.534 102.1846 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AQ25027-Meerya-Speaker-RevB"
+				(path "/d50b2330-10fc-4193-81e1-c6c5966c6bb9"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 127.508 50.292)
+		(size 26.416 50.546)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "3e2402ef-ddf6-44c2-9037-501ea9672111")
+		(property "Sheetname" "Mic_Array"
+			(at 127.508 49.5804 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Mic_Array.kicad_sch"
+			(at 127.508 101.4226 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AQ25027-Meerya-Speaker-RevB"
+				(path "/d50b2330-10fc-4193-81e1-c6c5966c6bb9"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 177.038 51.054)
+		(size 25.654 50.292)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "8018a71d-eb24-4120-add0-15385226df8f")
+		(property "Sheetname" "Power"
+			(at 177.038 50.3424 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Power.kicad_sch"
+			(at 177.038 101.9306 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AQ25027-Meerya-Speaker-RevB"
+				(path "/d50b2330-10fc-4193-81e1-c6c5966c6bb9"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 50.546)
+		(size 25.4 51.054)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "9ce9ef12-9bf4-4bc0-b8bd-93880e2dde4c")
+		(property "Sheetname" "CODEC"
+			(at 25.4 49.8344 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "CODEC.kicad_sch"
+			(at 25.4 102.1846 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AQ25027-Meerya-Speaker-RevB"
+				(path "/d50b2330-10fc-4193-81e1-c6c5966c6bb9"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 84.836 125.73)
+		(size 24.13 46.99)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "cdb6276a-29da-44ae-884f-b6fec6a862fd")
+		(property "Sheetname" "LEDs"
+			(at 84.836 125.0184 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "LEDs.kicad_sch"
+			(at 84.836 173.3046 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AQ25027-Meerya-Speaker-RevB"
+				(path "/d50b2330-10fc-4193-81e1-c6c5966c6bb9"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
