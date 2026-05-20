@@ -1,0 +1,131 @@
+--- a/kernel/meerya-src/sound/soc/bcm/rpi-simple-soundcard.c
++++ b/kernel/meerya-src/sound/soc/bcm/rpi-simple-soundcard.c
+@@ -336,6 +336,74 @@
+ 	}
+ 	dev_dbg(card->dev,
+ 		"Meerya WM8962: i.MX post-dAPM touch-up (ADD1, ADC/DAC1, HP+SPK mixers)\n");
++}
++
++/*
++ * i.MX93 HP+mic stream-time capture state.  Userspace writes after arecord
++ * starts proved too late/incoherent because DAPM and codec hw_params own the
++ * same registers.  Apply from the machine driver during capture setup and
++ * again from the delayed post-hw_params pass so regmap, DAPM and silicon are
++ * driven through one path.
++ */
++static void meerya_wm8962_apply_imx_capture_stream(struct snd_soc_card *card,
++						   struct snd_soc_component *codec,
++						   const char *tag, bool quiet)
++{
++	static const struct {
++		unsigned int reg;
++		unsigned int val;
++	} imx_capture[] = {
++		{ 0x0000, 0x017f }, /* R0  LEFT_INPUT_VOLUME */
++		{ 0x0001, 0x057f }, /* R1  RIGHT_INPUT_VOLUME */
++		{ 0x0005, 0x0010 }, /* R5  ADC_DAC_CONTROL_1 */
++		{ 0x0006, 0x2789 }, /* R6  ADC_DAC_CONTROL_2 */
++		{ 0x0008, 0x0be7 }, /* R8  CLOCKING2 */
++		{ 0x0011, 0x01fb }, /* R17 DAC_CONTROL / bias-adjacent state */
++		{ 0x0015, 0x01fe }, /* R21 LEFT_ADC_VOLUME */
++		{ 0x0016, 0x01fe }, /* R22 RIGHT_ADC_VOLUME */
++		{ 0x0017, 0x0141 }, /* R23 ADDITIONAL_CONTROL_1 */
++		{ 0x0019, 0x00e8 }, /* R25 PWR_MGMT_1 */
++		{ 0x001a, 0x01e0 }, /* R26 PWR_MGMT_2 */
++		{ 0x001b, 0x0010 }, /* R27 ADDITIONAL_CONTROL_3 */
++		{ 0x001c, 0x0018 }, /* R28 anti-pop / stream power companion */
++		{ 0x0020, 0x01f0 }, /* R32 LEFT_INPUT_MIXER_VOLUME */
++		{ 0x0021, 0x01f0 }, /* R33 RIGHT_INPUT_MIXER_VOLUME */
++		{ 0x0022, 0x0030 }, /* R34 INPUT_MIXER_CONTROL_2 */
++		{ 0x0023, 0x0003 }, /* R35 INPUT_BIAS_CONTROL */
++		{ 0x0025, 0x0000 }, /* R37 LEFT_INPUT_PGA_CONTROL */
++		{ 0x0026, 0x0000 }, /* R38 RIGHT_INPUT_PGA_CONTROL */
++		{ 0x0028, 0x013f }, /* R40 left input boost/mixer */
++		{ 0x0029, 0x013f }, /* R41 right input boost/mixer */
++		{ 0x0030, 0x8027 }, /* R48 input/mixer stream state */
++		{ 0x0031, 0x0000 }, /* R49 path/mixer control */
++		{ 0x0038, 0x0506 }, /* R56 CLOCKING_4 */
++		{ 0x0042, 0x0180 }, /* R66 stream clock/control */
++		{ 0x0047, 0x01f3 }, /* R71 ANALOGUE_HP_2 */
++		{ 0x0048, 0x0001 }, /* R72 CHARGE_PUMP_1 */
++		{ 0x0064, 0x0032 }, /* R100 ADC/DSP */
++		{ 0x0065, 0x0031 }, /* R101 ADC/DSP */
++		{ 0x0069, 0x00b0 }, /* R105 ADC signal path */
++		{ 0x006a, 0x00b0 }, /* R106 ADC signal path */
++		{ 0x0081, 0x0041 }, /* R129 PLL2 / ADC-DSP path */
++	};
++	unsigned int i, n_fail = 0;
++
++	for (i = 0; i < ARRAY_SIZE(imx_capture); i++) {
++		int err = snd_soc_component_write(codec, imx_capture[i].reg,
++						  imx_capture[i].val);
++
++		if (err < 0) {
++			n_fail++;
++			dev_warn(card->dev,
++				 "Meerya WM8962: i.MX capture %s reg 0x%x -> 0x%x failed %d\n",
++				 tag, imx_capture[i].reg, imx_capture[i].val, err);
++		}
++	}
++
++	if (!quiet || n_fail)
++		dev_info(card->dev,
++			 "Meerya WM8962: i.MX capture stream touch-up %s (%u write errs)\n",
++			 tag, n_fail);
+ }
+ 
+ static const char *meerya_wm8962_bias_str(enum snd_soc_bias_level level)
+@@ -466,6 +534,8 @@
+ 					    struct snd_soc_component *codec,
+ 					    bool fll_for_clkout5, bool quiet);
+ 
++static bool meerya_wm8962_capture_stream_active;
++
+ /*
+  * ASoC runs further DAPM sync after dai_link init returns (e.g. initial bias /
+  * widget power), which rewrites TOCLK (R23) and HP mixer regs from widget state.
+@@ -1273,6 +1343,9 @@
+ 					!meerya_wm8962_mclk_sysclk &&
+ 						!meerya_wm8962_sysclk_pll3,
+ 					true);
++	if (meerya_wm8962_capture_stream_active)
++		meerya_wm8962_apply_imx_capture_stream(card, codec,
++						       "post-hw_params", true);
+ }
+ 
+ static DECLARE_DELAYED_WORK(meerya_bench_reapply_dwork, meerya_bench_reapply_dwork_fn);
+@@ -1586,6 +1659,12 @@
+ 	if (ret < 0)
+ 		return ret;
+ 
++	if (substream->stream == SNDRV_PCM_STREAM_CAPTURE) {
++		meerya_wm8962_capture_stream_active = true;
++		meerya_wm8962_apply_imx_capture_stream(card, codec,
++						       "hw_params", false);
++	}
++
+ 	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK && meerya_wm8962_tloopback) {
+ 		unsigned int v = meerya_wm8962_tloopback & 0xffff;
+ 
+@@ -1614,7 +1693,7 @@
+ 	 * that re-touch after the codec.
+ 	 */
+ 	if (meerya_wm8962_opclk_gp6 || meerya_wm8962_clkout5_tp9 ||
+-	    meerya_wm8962_tockl_idle)
++	    meerya_wm8962_tockl_idle || substream->stream == SNDRV_PCM_STREAM_CAPTURE)
+ 		mod_delayed_work(system_wq, &meerya_bench_reapply_dwork, msecs_to_jiffies(1));
+ 
+ 	if (meerya_wm8962_stream_debug) {
+@@ -1638,8 +1717,11 @@
+ 	struct snd_soc_dai *codec_dai = snd_soc_rtd_to_codec(rtd, 0);
+ 	struct snd_soc_component *codec = codec_dai->component;
+ 
+-	if (substream->stream != SNDRV_PCM_STREAM_PLAYBACK)
++	if (substream->stream != SNDRV_PCM_STREAM_PLAYBACK) {
++		if (substream->stream == SNDRV_PCM_STREAM_CAPTURE)
++			meerya_wm8962_capture_stream_active = false;
+ 		return 0;
++	}
+ 	if (!meerya_wm8962_tloopback)
+ 		return 0;
+ 
