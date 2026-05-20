@@ -1,0 +1,40 @@
+--- a/usr/local/bin/usb-gadget-uac2.sh
++++ b/usr/local/bin/usb-gadget-uac2.sh
+@@ -54,14 +54,18 @@ start_gadget() {
+   mkdir -p configs/c.1
+   echo 250 > configs/c.1/MaxPower
+ 
+-  # CDC ACM (USB serial console) first - so we get serial even if UAC2 fails
++  # CDC ACM (USB serial console). Disabled by default on Meerya audio debug builds:
++  # dwc2 has limited endpoints, and full-duplex UAC2 + ECM + ACM can enumerate but fail
++  # at streaming altsetting time. Set ENABLE_ACM=1 to restore serial.
+   ACM_FUNC="${ACM_FUNCTION:-acm.usb0}"
+-  if ! mkdir -p "functions/$ACM_FUNC" 2>/dev/null; then
+-    echo "Failed to create CDC ACM (USB serial). Load usb_f_acm: modprobe usb_f_acm. Kernel needs CONFIG_USB_CONFIGFS_F_ACM." >&2
+-    cd "$CONFIGFS" && rmdir "$GADGET_NAME" 2>/dev/null || true
+-    return 1
++  if [[ "${ENABLE_ACM:-0}" == "1" ]]; then
++    if ! mkdir -p "functions/$ACM_FUNC" 2>/dev/null; then
++      echo "Failed to create CDC ACM (USB serial). Load usb_f_acm: modprobe usb_f_acm. Kernel needs CONFIG_USB_CONFIGFS_F_ACM." >&2
++      cd "$CONFIGFS" && rmdir "$GADGET_NAME" 2>/dev/null || true
++      return 1
++    fi
++    ln -sf "functions/$ACM_FUNC" configs/c.1/
+   fi
+-  ln -sf "functions/$ACM_FUNC" configs/c.1/
+ 
+   # CDC ECM (USB Ethernet) - gives the host a network link to the Pi over USB
+   ECM_ADDED=
+@@ -95,6 +99,12 @@ start_gadget() {
+     # Use 48000 Hz for both so macOS and other hosts accept the audio device (default c_srate can be 64000)
+     echo 48000 > "functions/$UAC2_ADDED/p_srate" 2>/dev/null || true
+     echo 48000 > "functions/$UAC2_ADDED/c_srate" 2>/dev/null || true
++    # macOS is sensitive to shallow UAC2 request queues and implicit HS bInterval.
++    # Use a 1 ms high-speed service interval and enough requests to survive host jitter.
++    echo 4 > "functions/$UAC2_ADDED/p_hs_bint" 2>/dev/null || true
++    echo 4 > "functions/$UAC2_ADDED/c_hs_bint" 2>/dev/null || true
++    echo 8 > "functions/$UAC2_ADDED/req_number" 2>/dev/null || true
++    echo adaptive > "functions/$UAC2_ADDED/c_sync" 2>/dev/null || true
+     ln -sf "functions/$UAC2_ADDED" configs/c.1/
+   fi
+ 
